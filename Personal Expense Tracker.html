@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Personal Expense Tracker</title>
+<meta name="claude:search" content="A personal finance web app that mirrors a C++ expense tracker project. It has nine modules: profile, add income or expense, view, search, edit and delete, categories, monthly budget, reports with a category chart, and data saving. It shows a budget meter and alerts. Similar to a money manager or budget planner.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f7;--card:#fff;--tx:#14213d;--mu:#5d6b88;--pr:#3a5bd9;--on:#fff;--bd:#dbe1ee;--inc:#0e9f6e;--exp:#e0445a;--hero:#14213d;--heroT:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b1020;--card:#161d33;--tx:#e9edf8;--mu:#9aa6c4;--pr:#7c93ff;--on:#0b1020;--bd:#27314f;--inc:#34d399;--exp:#fb7185;--hero:#1f2a4d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1020;--card:#161d33;--tx:#e9edf8;--mu:#9aa6c4;--pr:#7c93ff;--on:#0b1020;--bd:#27314f;--inc:#34d399;--exp:#fb7185;--hero:#1f2a4d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+.w{max-width:820px;margin:0 auto;padding:14px}
+.hero{background:var(--hero);color:var(--heroT);border-radius:16px;padding:18px;margin-bottom:12px}
+.hero small{opacity:.75}
+.big{font-size:2.2rem;font-weight:700;line-height:1.1;margin:2px 0 10px}
+.meter{height:12px;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:#5eead4;border-radius:6px}
+.meter.over i{background:#ff7b8f}
+.row{display:flex;gap:10px;margin-top:12px}
+.row div{flex:1;background:rgba(255,255,255,.1);border-radius:10px;padding:8px 10px}
+.row b{display:block;font-size:1.05rem}
+nav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px}
+nav button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:8px 14px;font:inherit;cursor:pointer}
+nav button.on{background:var(--pr);color:var(--on);border-color:var(--pr)}
+section{display:none;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+section.on{display:block}
+h2{font-size:1.2rem;margin:0 0 4px}
+.sub{color:var(--mu);margin:0 0 12px;font-size:.92rem}
+label{display:block;margin:10px 0 3px;color:var(--mu);font-size:.9rem}
+input,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.b{margin:14px 6px 0 0;padding:11px 18px;border:0;border-radius:8px;background:var(--pr);color:var(--on);font:inherit;cursor:pointer}
+.b.s{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.b.d{background:var(--exp);color:#fff}
+.m{margin-top:12px;min-height:1.4em}
+.ok{color:var(--inc)}.er,.exp{color:var(--exp)}.inc{color:var(--inc)}
+.al{margin-top:8px;padding:10px;border-radius:8px;background:rgba(224,68,90,.12);color:var(--exp)}
+.t{overflow-x:auto;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.chips span{display:inline-block;margin:3px 4px 3px 0;padding:5px 12px;border-radius:16px;background:var(--bg);border:1px solid var(--bd)}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{padding:7px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;cursor:pointer}
+.tabs button.on{background:var(--pr);color:var(--on)}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd)}
+.cat{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lg div{display:flex;align-items:center;gap:8px;margin:4px 0}
+.lg i{width:12px;height:12px;border-radius:3px;flex:none}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="hero">
+<small id="hu">Welcome</small>
+<div><small>Left to spend this month</small></div>
+<div class="big" id="hl">0</div>
+<div class="meter" id="hm"><i style="width:0"></i></div>
+<small id="hb"></small>
+<div class="row"><div><small>Income</small><b id="hi">0</b></div><div><small>Expenses</small><b id="he">0</b></div><div><small>Net</small><b id="hn">0</b></div></div>
+</div>
+<nav id="nav"></nav>
+
+<section id="p1"><h2>User profile</h2><p class="sub">Your name and currency appear across the app.</p>
+<label>Name</label><input id="uN">
+<label>Currency (Rs, $, EUR)</label><input id="uC">
+<button class="b" onclick="prof()">Update profile</button><div class="m" id="m1"></div></section>
+
+<section id="p2"><h2>Add transaction</h2><p class="sub">Record income or an expense. Expenses check your budget.</p>
+<div class="g"><div><label>Type</label><select id="aT" onchange="cats()"><option>Income</option><option>Expense</option></select></div>
+<div><label>Amount</label><input type="number" id="aA" min="0" step="0.01" inputmode="decimal"></div>
+<div><label>Category</label><input id="aC" list="dl"></div>
+<div><label>Date</label><input type="date" id="aD"></div></div>
+<datalist id="dl"></datalist>
+<label>Description</label><input id="aS">
+<button class="b" onclick="add()">Add transaction</button><div class="m" id="m2"></div></section>
+
+<section id="p3"><h2>All transactions</h2><p class="sub">Every income and expense you have recorded.</p><div class="t" id="tv"></div></section>
+
+<section id="p4"><h2>Search transaction</h2><p class="sub">Find a record by ID or by category.</p>
+<div class="g"><div><label>Search by</label><select id="sM"><option value="id">ID</option><option value="cat">Category</option></select></div>
+<div><label>Value</label><input id="sV" onkeydown="if(event.key=='Enter')srch()"></div></div>
+<button class="b" onclick="srch()">Search</button><div class="m" id="m4"></div><div class="t" id="ts"></div></section>
+
+<section id="p5"><h2>Edit or delete</h2><p class="sub">Enter an ID, then change the record or remove it.</p>
+<label>Transaction ID</label><input type="number" id="eI" inputmode="numeric">
+<button class="b s" onclick="findE()">Find record</button>
+<div id="ef" style="display:none">
+<div class="g"><div><label>Amount</label><input type="number" id="eA" step="0.01"></div><div><label>Category</label><input id="eC"></div>
+<div><label>Date</label><input type="date" id="eD"></div><div><label>Description</label><input id="eS"></div></div>
+<button class="b" onclick="upd()">Update record</button><button class="b d" id="del" onclick="del()">Delete record</button></div>
+<div class="m" id="m5"></div></section>
+
+<section id="p6"><h2>Categories</h2><p class="sub">Suggested categories. You can type your own when adding a transaction.</p>
+<b>Income</b><div class="chips"><span>Salary</span><span>Freelance</span><span>Investment</span><span>Gift</span><span>Other</span></div>
+<b>Expense</b><div class="chips"><span>Food</span><span>Transport</span><span>Education</span><span>Rent</span><span>Utilities</span><span>Shopping</span><span>Health</span><span>Entertainment</span></div></section>
+
+<section id="p7"><h2>Monthly budget</h2><p class="sub">Enter 0 to turn the budget off.</p>
+<div class="kv"><span>Current budget</span><b id="cb"></b></div>
+<label>New monthly budget</label><input type="number" id="bA" min="0" step="0.01" inputmode="decimal">
+<button class="b" onclick="bud()">Save budget</button><div class="m" id="m7"></div></section>
+
+<section id="p8"><h2>Reports</h2><p class="sub">Monthly report, this month summary and spending by category.</p>
+<div class="tabs" id="rt"><button onclick="rep(1)">Monthly report</button><button onclick="rep(2)">This month</button><button onclick="rep(3)">By category</button></div>
+<div id="rm" style="display:none"><label>Month</label><input type="month" id="rM" onchange="rep(1)"></div>
+<div id="rb"></div></section>
+
+<section id="p9"><h2>Save and exit</h2><p class="sub">Data is saved on this device after every change, like the C++ program.</p>
+<button class="b" onclick="save(1)">Save data</button><button class="b s" onclick="load(1)">Reload data</button><button class="b d" id="clr" onclick="clr()">Clear all data</button>
+<div class="m" id="m9"></div></section>
+</div>
+
+<script>
+var D={u:{name:"Default User",cur:"Rs",bud:0},t:[]},NM=["Profile","Add","View","Search","Edit/Delete","Categories","Budget","Reports","Save"],eid=0,armD=false,armC=false,rtab=1,COL=["#3a5bd9","#e0445a","#0e9f6e","#f59e0b","#8b5cf6","#06b6d4","#ec4899","#84cc16"];
+var IC=["Salary","Freelance","Investment","Gift","Other"],EC=["Food","Transport","Education","Rent","Utilities","Shopping","Health","Entertainment"];
+function $(i){return document.getElementById(i)}
+function f(n){return Number(n).toFixed(2)}
+function mo(n){return D.u.cur+" "+f(n)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function say(id,t,c){var e=$(id);e.textContent=t;e.className="m "+(c||"")}
+function sw(d){return d.split("-").reverse().join("-")}
+function mk(d){var p=d.split("-");return p[1]+"-"+p[2]}
+function nowM(){var d=new Date();return("0"+(d.getMonth()+1)).slice(-2)+"-"+d.getFullYear()}
+function tot(t,m){return D.t.reduce(function(a,x){return a+(x.type==t&&mk(x.date)==m?x.amount:0)},0)}
+function save(s){try{localStorage.setItem("ept2",JSON.stringify(D));if(s)say("m9","Data saved successfully.","ok")}catch(e){if(s)say("m9","Storage is not available here.","er")}}
+function load(s){try{var v=localStorage.getItem("ept2");if(v){D=JSON.parse(v);if(s)say("m9","Loaded "+D.t.length+" record(s).","ok")}else if(s)say("m9","No saved data found.","er")}catch(e){if(s)say("m9","Storage is not available here.","er")}render()}
+function clr(){if(!armC){armC=true;$("clr").textContent="Click again to confirm";return}D={u:{name:"Default User",cur:"Rs",bud:0},t:[]};armC=false;$("clr").textContent="Clear all data";save();render();say("m9","All data cleared.","ok")}
+function alertH(m){if(D.u.bud<=0)return"";var e=tot("Expense",m);return e>=D.u.bud?"<div class=al>Budget alert: your monthly budget has been reached or exceeded.</div>":"<div class=kv><span>Remaining budget</span><b>"+mo(D.u.bud-e)+"</b></div>"}
+function tbl(a){if(!a.length)return"<p class=sub>No records to show.</p>";return"<table><tr><th>ID</th><th>Type</th><th>Amount</th><th>Category</th><th>Date</th><th>Description</th></tr>"+a.map(function(x){return"<tr><td>"+x.id+"</td><td class="+(x.type=="Income"?"inc":"exp")+">"+x.type+"</td><td>"+f(x.amount)+"</td><td>"+esc(x.category)+"</td><td>"+x.date+"</td><td>"+esc(x.description)+"</td></tr>"}).join("")+"</table>"}
+function cats(){$("dl").innerHTML=($("aT").value=="Income"?IC:EC).map(function(c){return"<option value='"+c+"'>"}).join("")}
+function prof(){D.u.name=$("uN").value.trim()||"Default User";if($("uC").value.trim())D.u.cur=$("uC").value.trim();save();render();say("m1","Profile updated successfully.","ok")}
+function add(){var a=parseFloat($("aA").value),d=$("aD").value,c=$("aC").value.trim();
+if(!(a>0)){say("m2","Enter an amount greater than 0.","er");return}if(!c){say("m2","Enter a category.","er");return}if(!d){say("m2","Choose a valid date.","er");return}
+var id=D.t.reduce(function(m,x){return Math.max(m,x.id)},0)+1,ty=$("aT").value;
+D.t.push({id:id,type:ty,amount:a,category:c,date:sw(d),description:$("aS").value.trim()||"-"});save();render();
+$("aA").value="";$("aS").value="";say("m2",ty+" added successfully (ID "+id+").","ok");if(ty=="Expense")$("m2").innerHTML+=alertH(mk(sw(d)))}
+function srch(){var v=$("sV").value.trim().toLowerCase(),r;if(!v){say("m4","Enter a value to search.","er");return}
+r=D.t.filter(function(x){return $("sM").value=="id"?x.id==v:x.category.toLowerCase().indexOf(v)>-1});say("m4",r.length?r.length+" record(s) found.":"No matching record found.",r.length?"ok":"er");$("ts").innerHTML=r.length?tbl(r):""}
+function cur(){for(var i=0;i<D.t.length;i++)if(D.t[i].id==eid)return D.t[i]}
+function findE(){eid=$("eI").value;var x=cur();armD=false;$("del").textContent="Delete record";if(!x){$("ef").style.display="none";say("m5","Transaction ID not found.","er");return}
+$("ef").style.display="block";$("eA").value=x.amount;$("eC").value=x.category;$("eD").value=sw(x.date);$("eS").value=x.description;say("m5","Editing "+x.type+" with ID "+x.id+".")}
+function upd(){var x=cur(),a=parseFloat($("eA").value);if(!x)return;if(!(a>0)||!$("eC").value.trim()||!$("eD").value){say("m5","Check the amount, category and date.","er");return}
+x.amount=a;x.category=$("eC").value.trim();x.date=sw($("eD").value);x.description=$("eS").value.trim()||"-";save();render();say("m5","Record updated successfully.","ok")}
+function del(){if(!armD){armD=true;$("del").textContent="Confirm deletion";return}D.t=D.t.filter(function(x){return x.id!=eid});armD=false;$("del").textContent="Delete record";$("ef").style.display="none";save();render();say("m5","Transaction deleted successfully.","ok")}
+function bud(){var a=parseFloat($("bA").value);if(!(a>=0)){say("m7","Enter 0 or a positive amount.","er");return}D.u.bud=a;save();render();say("m7","Budget saved successfully.","ok")}
+function kv(k,v,c){return"<div class=kv><span>"+k+"</span><b class='"+(c||"")+"'>"+v+"</b></div>"}
+function rep(n){rtab=n;var b=$("rt").children,m,h="",i,e,inc;for(i=0;i<3;i++)b[i].className=i==n-1?"on":"";$("rm").style.display=n==1?"block":"none";
+if(n==1){if(!$("rM").value){var d=new Date();$("rM").value=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)}m=sw($("rM").value)}else m=nowM();
+if(n<3){inc=tot("Income",m);e=tot("Expense",m);h=kv("Month",m)+kv("Total income",mo(inc),"inc")+kv("Total expenses",mo(e),"exp")+kv(n==1?"Net balance":"Remaining balance",mo(inc-e));
+if(D.u.bud>0)h+=kv("Budget",mo(D.u.bud))+kv("Budget used",f(e/D.u.bud*100)+"%")+alertH(m);else h+="<p class=sub>No budget has been set.</p>"}
+else{var c={},s=0,k,a=0,st="",lg="",C=2*Math.PI*40;D.t.forEach(function(x){if(x.type=="Expense"){c[x.category]=(c[x.category]||0)+x.amount;s+=x.amount}});
+if(!s)h="<p class=sub>No expenses recorded.</p>";else{Object.keys(c).forEach(function(k,j){var p=c[k]/s,col=COL[j%8];st+="<circle cx=60 cy=60 r=40 fill=none stroke='"+col+"' stroke-width=22 stroke-dasharray='"+p*C+" "+C+"' stroke-dashoffset='"+(-a*C)+"' transform='rotate(-90 60 60)'/>";a+=p;lg+="<div><i style='background:"+col+"'></i>"+esc(k)+": "+mo(c[k])+" ("+(p*100).toFixed(1)+"%)</div>"});
+h="<div class=cat><svg width=150 height=150 viewBox='0 0 120 120' role=img aria-label='Expenses by category'>"+st+"</svg><div class=lg>"+lg+"</div></div>"}}
+$("rb").innerHTML=h}
+function render(){var m=nowM(),i=tot("Income",m),e=tot("Expense",m),b=D.u.bud;$("hu").textContent=D.u.name+" | "+D.u.cur;$("hi").textContent=mo(i);$("he").textContent=mo(e);$("hn").textContent=mo(i-e);
+$("hl").textContent=b>0?mo(b-e):mo(i-e);$("hb").textContent=b>0?"Budget "+mo(b)+" | "+f(e/b*100)+"% used":"No budget set. Add one in the Budget module.";
+$("hm").className="meter"+(b>0&&e>=b?" over":"");$("hm").firstChild.style.width=(b>0?Math.min(100,e/b*100):0)+"%";
+$("tv").innerHTML=tbl(D.t);$("cb").textContent=b>0?mo(b):"Not set";$("uN").value=D.u.name;$("uC").value=D.u.cur;rep(rtab)}
+function show(n){for(var i=1;i<=9;i++){$("p"+i).className=i==n?"on":"";$("nav").children[i-1].className=i==n?"on":""}}
+NM.forEach(function(t,i){var b=document.createElement("button");b.textContent=(i+1)+". "+t;b.onclick=function(){show(i+1)};$("nav").appendChild(b)});
+$("aD").value=new Date().toISOString().slice(0,10);cats();load(0);show(1);
+</script>
+</body>
+</html>
